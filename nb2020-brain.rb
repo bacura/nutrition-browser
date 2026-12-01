@@ -1,4 +1,4 @@
-#Nutrition browser 2020 brain 0.6.14 (2026/11/01)
+#Nutrition browser 2020 brain 0.6.15 (2026/11/22)
 
 #==============================================================================
 # LIBRARY
@@ -545,7 +545,7 @@ class FCT
     end
     @solid << Marshal.load( Marshal.dump( a ))
     @fns << cgi['food_code']
-    @foods << cgi['food_name']
+    @foods << wash( cgi['food_name'] )
     t = cgi['food_weight']
     t = '100' if t == '' || t == nil || /[^0-9\-\.]/ =~ t
     @weights << BigDecimal( t )
@@ -559,11 +559,11 @@ class FCT
     code = ''
     r = $DB.prepare( "SELECT code FROM #{$TB_FCZ} WHERE user=? AND origin=? AND base=?" ).execute( @user.name, origin, base )
     if r.first
-      $DB.query( "UPDATE #{$TB_FCZ} SET #{fct_} WHERE user='#{@user.name}' AND origin='#{origin}' AND base='#{base}';" )
+      $DB.query( "UPDATE #{$TB_FCZ} SET #{fct_} WHERE user=? AND origin=? AND base=?" ).execute( @user.name, origin, base )
       code = r.first['code']
     else
       code = generate_code( @user.name, 'z' )
-      $DB.query( "INSERT INTO #{$TB_FCZ} SET code='#{code}', base='#{base}', name='#{zname}', user='#{@user.name}', origin='#{origin}', #{fct_};" )
+      $DB.query( "INSERT INTO #{$TB_FCZ} SET code=?, base=?, name=?, user=?, origin=?, #{fct_};" ).execute( code, base, zname, @user.name, origin )
     end
 
     return code
@@ -771,9 +771,9 @@ class Memory
 
   def load_cgi( cgi )
     @code = cgi['code'].to_s
-    @category = cgi['category'].to_s
-    @pointer = cgi['pointer'].to_s
-    @content = cgi['content'].to_s
+    @category = wash( cgi['category'].to_s )
+    @pointer = wash( cgi['pointer'].to_s )
+    @content = wash( cgi['content'].to_s )
   end
 end
 
@@ -820,9 +820,9 @@ class Koyomi
     @updates.uniq.each do |key|
       5.times do |tdiv|
         next if @solid[key][tdiv].nil?
-        res = $DB.query( "SELECT 1 FROM #{$TB_KOYOMI} WHERE user='#{@user.name}' AND date='#{key}' AND tdiv='#{tdiv}';" )
+        res = $DB.query( "SELECT 1 FROM #{$TB_KOYOMI} WHERE user=? AND date=? AND tdiv=?" ).execute( @user.name, key, tdiv )
         if res.first
-          $DB.query( "UPDATE #{$TB_KOYOMI} SET koyomi='#{@solid[key][tdiv]}', freeze='#{@fz_bit[key][tdiv]}', fzcode='#{@fz_code[key][tdiv]}' WHERE user='#{@user.name}' AND date='#{key}' AND tdiv='#{tdiv}';" )
+          $DB.query( "UPDATE #{$TB_KOYOMI} SET koyomi=?, freeze=?, fzcode=? WHERE user=? AND date=? AND tdiv=?" ).execute( @solid[key][tdiv], @fz_bit[key][tdiv], @fz_code[key][tdiv], @user.name, key, tdiv )
         else
           next if @solid[key][tdiv].to_s.empty?
           $DB.query( "INSERT INTO #{$TB_KOYOMI} SET  koyomi='#{@solid[key][tdiv]}', freeze='#{@fz_bit[key][tdiv]}', fzcode='#{@fz_code[key][tdiv]}', user='#{@user.name}', date='#{key}', tdiv='#{tdiv}';" )

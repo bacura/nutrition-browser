@@ -1,6 +1,6 @@
 #! /usr/bin/ruby
 #encoding: utf-8
-#Nutrition browser 2020 recipe list 0.4.8 (2026/02/21)
+#Nutrition browser 2020 recipe list 0.4.9 (2026/12/01)
 	
 
 #==============================================================================
@@ -453,7 +453,7 @@ when 'limit', 'refer'
 	cfg.val['cost'] = command == 'limit' ? @cgi['cost'].to_i : 99
 	cfg.val['family'] = command == 'limit' ? @cgi['family'].to_i : 99
 	cfg.val['publicou'] = command == 'limit' ? @cgi['publicou'].to_i : 0
-	cfg.val['words'] = @cgi['words']
+	cfg.val['words'] = wash( @cgi['words'] )
 
 when 'modal_body'
 	cfg.val['page'] = @cgi['page'].to_i == 0 ? 1 : @cgi['page'].to_i

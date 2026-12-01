@@ -1,4 +1,4 @@
-#Nutrition browser 2020 soul 1.15.0 (2026/10/25)
+#Nutrition browser 2020 soul 1.15.2 (2026/12/01)
 
 #==============================================================================
 # LIBRARY
@@ -378,13 +378,9 @@ end
 
 #### Text washing
 def wash( txt )
-  txt.gsub!( ';', '' )
-  txt.gsub!( "\t", '' )
-  txt.gsub!( '<', '&lt;' )
-  txt.gsub!( '>', '&gt;' )
-  txt.gsub!( '&', '&amp;' )
-  txt.gsub!( '"', '&quot;' )
-  txt.gsub!( "'", '&#39;' )
+  txt = CGI.escapeHTML( txt )
+  txt.gsub!( ';', ' ' )
+  txt.gsub!( "\t", ' ' )
 
   return txt
 end
@@ -420,13 +416,11 @@ class Db
     puts "<span class='dbq'>[db]#{query},#{arguments}</span><br>" if @debug
     begin
       if @user.status != 0 && @user.barrier && barrier
-          puts "<span class='ref_error'>[db]Astral user barrier!</span><br>"
-          exit( 9 )
-      end
-
-      t = query.chop
-      if /[\;\$]/ =~ t
-          puts "<span class='error'>[db]ERROR!!</span><br>"
+          puts "<span class='ref_error'>[db]aSTRAL uSER bARRIER!</span><br>"
+          datetime = Time.now.strftime( "%Y-%m-%d %H:%M:%S" )
+          cgi = CGI.new
+          behavior = 'aSTRAL'
+          $DBR.prepare( "INSERT INTO #{$TBS} SET user=?, base='DB', behavior=?, smell=?, date=?" ).execute( @user.name, behavior, cgi.remote_addr, datetime )
           exit( 9 )
       end
 
@@ -441,7 +435,11 @@ class Db
         html_init( nil )
         html_head( nil, 0, nil )
       end
-        puts "<span class='error'>[db]ERROR!!</span><br>"
+      puts "<span class='error'>[db]ERROR!!</span><br>"
+      cgi = CGI.new
+      behavior = query
+      behavior = arguments.join( ";" ) unless arguments.nil?
+      $DBR.prepare( "INSERT INTO #{$TBS} SET user=?, base='DB', behavior=?, smell=?, date=?" ).execute( @user.name, behavior, cgi.remote_addr, datetime )
     end
   end
 end
@@ -803,19 +801,14 @@ class Recipe
     @public = cgi['public'].to_i
     @protect = cgi['protect'].to_i
     @draft = cgi['draft'].to_i
-    @name = cgi['recipe_name']
+    @name = wash( cgi['recipe_name'] )
     @type = cgi['type'].to_i
     @role = cgi['role'].to_i
     @tech = cgi['tech'].to_i
     @time = cgi['time'].to_i
     @cost = cgi['cost'].to_i
-    @protocol = cgi['protocol']
+    @protocol = wash( cgi['protocol'] )
     @root = cgi['root']
-
-    # excepting for tags
-    @protocol.gsub!( '<', '&lt;')
-    @protocol.gsub!( '>', '&gt;')
-    @protocol.gsub!( ';', '；')
   end
 
   def load_db( code, mode ) # mode = ture -> from DB directly, mode = false -> from DB res object
@@ -1036,13 +1029,7 @@ class Menu
     @protect = cgi['protect'].to_i
     @public = cgi['public'].to_i
     @label = cgi['label'].to_s
-    @memo = cgi['memo'].to_s
-
-    # excepting for tags
-#    @memo.gsub!( '<', '&lt;')
-#    @memo.gsub!( '>', '&gt;')
-#    @memo.gsub!( ';', '；')
-    @memo = wash( @memo )
+    @memo = wash( cgi['memo'].to_s )
   end
 
   def load_db( code, mode )

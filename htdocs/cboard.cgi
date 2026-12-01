@@ -1,6 +1,6 @@
 #! /usr/bin/ruby
 #encoding: utf-8
-#Nutrition browser 2020 cutting board 0.4.5 (2026/10/31)
+#Nutrition browser 2020 cutting board 0.4.5 (2026/12/01)
 
 #==============================================================================
 #STATIC
@@ -529,7 +529,7 @@ when 'weight'
 #### 食品番号による食品の追加、または空白の追加
 when 'add'
 	puts "Adding food / space<br>" if @debug
-	fn = '' if fn == nil
+	fn = fn.nil? ? '' : wash( fn )
 	fn.gsub!( /　+/, ' ' )
 	fn.gsub!( /\s+/, ' ' )
 	fn.tr!( "０-９", "0-9" ) if /[０-９]/ =~ fn

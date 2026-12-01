@@ -1,4 +1,4 @@
-# Weight loss module for Physique (Google Health) 0.0.1 (2026/09/06)
+# Weight loss module for Physique (Google Health) 0.0.2 (2026/11/19)
 #encoding: utf-8
 
 @period = 96
@@ -274,7 +274,8 @@ def physique_module( cgi, db )
     1.upto( @period - 1 ) do |c|
       break if start_day_p > today_p
       if aactivity[c] != nil
-         theoletic[c] = ( theoletic[c-1] - (( aactivity[c].to_f - ienergy_raw[c].to_f ) / 7200 ))
+#       theoletic[c] = ( theoletic[c-1] - (( aactivity[c].to_f - ienergy_raw[c].to_f ) / 7200 ))
+        theoletic[c] = ( theoletic[c-1] - (( aactivity[c].to_f - ienergy_raw[c-1].to_f ) / 7200 ))
       else
         theoletic[c] = nil
       end

@@ -78,7 +78,7 @@ recipe.debug if @debug
 case command
 when 'protocol'
 	recipe.load_db( code, true ) if code != ''
-	recipe.protocol = @cgi['protocol']
+	recipe.protocol = wash( @cgi['protocol'] )
 	recipe.date = @datetime
 	recipe.update_db
 	exit

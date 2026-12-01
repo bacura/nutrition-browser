@@ -1,4 +1,4 @@
-# Weight loss module for Physique 0.4.3 (2026/09/06)
+# Weight loss module for Physique 0.4.4 (2026/11/19)
 #encoding: utf-8
 
 @period = 96
@@ -297,7 +297,8 @@ def physique_module( cgi, db )
 			break if start_day_p > today_p
 			cenergy = calc_energy( theoletic[c - 1], height, age, sex, pal )
 			cenergy -= 200 if pgene == 1
-			theoletic[c] = ( theoletic[c - 1] - (( cenergy.to_f - aenergy[c] ) / 7200 ))
+#			theoletic[c] = ( theoletic[c - 1] - (( cenergy.to_f - aenergy[c] ) / 7200 ))
+			theoletic[c] = ( theoletic[c - 1] - (( cenergy.to_f - aenergy[c - 1] ) / 7200 ))
 			start_day_p += 86400
 		end
 		theoletic.map! do |x| x.round( 2 ) end

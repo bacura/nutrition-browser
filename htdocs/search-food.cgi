@@ -92,7 +92,7 @@ l = language_pack( user.language )
 db = Db.new( user, @debug, false )
 
 # POSTデータの取得
-words = @cgi['words']
+words = wash( @cgi['words'] )
 words.gsub!( /\s+/, "\t")
 words.gsub!( /　+/, "\t")
 words.gsub!( /,+/, "\t")

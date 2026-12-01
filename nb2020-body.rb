@@ -1,9 +1,4 @@
-#Nutrition browser 2020 body 0.1.3 (2026/05/24)
-
-#==============================================================================
-#STATIC
-#==============================================================================
-
+#Nutrition browser 2020 body 0.1.5 (2026/12/01)
 
 #==============================================================================
 # LIBRARY
@@ -13,6 +8,9 @@ require 'time'
 require 'date'
 require 'uri'
 
+#==============================================================================
+#STATIC
+#==============================================================================
 
 #==============================================================================
 #DEFINITION
@@ -255,7 +253,7 @@ class Media
     @base = cgi['base'].to_s
     @origin = cgi['origin'].to_s
     @type = cgi['type'].to_s
-    @alt = cgi['alt'].to_s
+    @alt = wash( cgi['alt'].to_s )
     @date = cgi['date']
     @zidx = cgi['zidx']
     @zidx = 0 unless @zidx
@@ -363,13 +361,13 @@ class Media
       @series.each.with_index( 0 ) do |e, i|
         html << "<div class='col'>"
         unless protect == 1
-          html << "<span onclick=\"photoMove( '#{e}', '#{i - 1}' )\">#{@l['left-ca']}</span>" if i != 0
+          html << "<span onclick=\"event.stopPropagation(); photoMove( '#{e}', '#{i - 1}' )\">#{@l['left-ca']}</span>" if i != 0
           html << "&nbsp;&nbsp;<span onclick=\"photoMove( '#{e}', '#{i + 1}' )\">#{@l['right-ca']}</span>" if i != @series.size - 1
         end
         html << '<br>'
-        html << "<img src='#{$PHOTO}/#{e}#{tn}.jpg' width='#{size}px' class='img-thumbnail' onclick=\"modalPhoto( '#{e}' )\"><br>"
+        html << "<img src='#{$PHOTO}/#{e}#{tn}.jpg' width='#{size}px' class='img-thumbnail' onclick=\"event.stopPropagation(); modalPhoto( '#{e}' )\"><br>"
         unless protect == 1
-          html << "<span onclick=\"photoDel( '#{e}' )\">#{@l['trash']}</span>"
+          html << "<span onclick=\"event.stopPropagation(); photoDel( '#{e}' )\">#{@l['trash']}</span>"
         end
         html << "</div>"
       end
@@ -385,9 +383,9 @@ class Media
     html = ''
     @series.each do |e|
       if e['secure'] == 1
-        html << "<img src='photo.cgi?iso=Q&code=#{e}&tn=-tns' class='img-thumbnail' onclick=\"modalPhoto( '#{e}' )\">"
+        html << "<img src='photo.cgi?iso=Q&code=#{e}&tn=-tns' class='img-thumbnail' onclick=\"event.stopPropagation(); modalPhoto( '#{e}' )\">"
       else
-        html << "<img src='#{$PHOTO}/#{e}-tns.jpg' class='img-thumbnail' onclick=\"modalPhoto( '#{e}' )\">"
+        html << "<img src='#{$PHOTO}/#{e}-tns.jpg' class='img-thumbnail' onclick=\"event.stopPropagation(); modalPhoto( '#{e}' )\">"
       end
     end
 
