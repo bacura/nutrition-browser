@@ -251,7 +251,7 @@ puts "koyomi matrix calc<br>" if @debug
 				fct_day.into_solid( fct_tdiv.total )
 
 				if fct_tdiv.foods.size > 0
-					puts "freeze process<br>" if @debug
+					puts "freeze<br>" if @debug
 					koyomi.fz_code[ymd][tdiv] = fct_tdiv.save_fcz( nil, 'freeze', "#{ymd}-#{tdiv}" )
 					koyomi.updates << ymd
 				else

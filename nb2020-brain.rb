@@ -1,4 +1,4 @@
-#Nutrition browser 2020 brain 0.6.15 (2026/11/22)
+#Nutrition browser 2020 brain 0.6.16 (2026/12/08)
 
 #==============================================================================
 # LIBRARY
@@ -552,6 +552,10 @@ class FCT
   end
 
   def save_fcz( zname, base, origin )
+    db_ = Db.new( @user, true, false )
+
+
+
     fct_ = ''
     @items.size.times do |i| fct_ << "#{@items[i]}='#{@total[i]}'," end
     fct_ << " weightp='#{@total_weight}'"
@@ -559,12 +563,14 @@ class FCT
     code = ''
     r = $DB.prepare( "SELECT code FROM #{$TB_FCZ} WHERE user=? AND origin=? AND base=?" ).execute( @user.name, origin, base )
     if r.first
-      $DB.query( "UPDATE #{$TB_FCZ} SET #{fct_} WHERE user=? AND origin=? AND base=?" ).execute( @user.name, origin, base )
+      $DB.prepare( "UPDATE #{$TB_FCZ} SET #{fct_} WHERE user=? AND origin=? AND base=?" ).execute( @user.name, origin, base )
       code = r.first['code']
     else
-      code = generate_code( @user.name, 'z' )
-      $DB.query( "INSERT INTO #{$TB_FCZ} SET code=?, base=?, name=?, user=?, origin=?, #{fct_};" ).execute( code, base, zname, @user.name, origin )
+ 
+      $DB.prepare( "INSERT INTO #{$TB_FCZ} SET code=?, base=?, name=?, user=?, origin=?, #{fct_}" ).execute( code, base, zname, @user.name, origin )
+
     end
+
 
     return code
   end
@@ -754,7 +760,7 @@ class Memory
       sql_user = "AND user='#{@user.name}'"
       sql_user = '' if @user.status >= 8
 
-      res = $DB.query( "SELECT user, code, pointer, content FROM #{$TB_MEMORY} WHERE category='#{@category}' #{sql_user} ORDER BY pointer;" )
+      res = $DB.prepare( "SELECT user, code, pointer, content FROM #{$TB_MEMORY} WHERE category=? #{sql_user} ORDER BY pointer;" ).execute( @category )
       res.each do |e| solid << e end 
     else
       sql_user = ''
@@ -762,7 +768,7 @@ class Memory
       sql_user = "AND public='1'" if range == 'public'
       sql_user = "AND ( user='#{@user.name}' OR public='1' )" if range == 'merge'
 
-      res = $DB.query( "SELECT * from #{$TB_MEMORY} WHERE pointer='#{@pointer}' #{sql_user};" )
+      res = $DB.prepare( "SELECT * from #{$TB_MEMORY} WHERE pointer=? #{sql_user};" ).execute( @pointer )
       res.each do |e| solid << e end 
     end
 
@@ -820,12 +826,12 @@ class Koyomi
     @updates.uniq.each do |key|
       5.times do |tdiv|
         next if @solid[key][tdiv].nil?
-        res = $DB.query( "SELECT 1 FROM #{$TB_KOYOMI} WHERE user=? AND date=? AND tdiv=?" ).execute( @user.name, key, tdiv )
+        res = $DB.prepare( "SELECT 1 FROM #{$TB_KOYOMI} WHERE user=? AND date=? AND tdiv=?" ).execute( @user.name, key, tdiv )
         if res.first
-          $DB.query( "UPDATE #{$TB_KOYOMI} SET koyomi=?, freeze=?, fzcode=? WHERE user=? AND date=? AND tdiv=?" ).execute( @solid[key][tdiv], @fz_bit[key][tdiv], @fz_code[key][tdiv], @user.name, key, tdiv )
+          $DB.prepare( "UPDATE #{$TB_KOYOMI} SET koyomi=?, freeze=?, fzcode=? WHERE user=? AND date=? AND tdiv=?" ).execute( @solid[key][tdiv], @fz_bit[key][tdiv], @fz_code[key][tdiv], @user.name, key, tdiv )
         else
           next if @solid[key][tdiv].to_s.empty?
-          $DB.query( "INSERT INTO #{$TB_KOYOMI} SET  koyomi='#{@solid[key][tdiv]}', freeze='#{@fz_bit[key][tdiv]}', fzcode='#{@fz_code[key][tdiv]}', user='#{@user.name}', date='#{key}', tdiv='#{tdiv}';" )
+          $DB.prepare( "INSERT INTO #{$TB_KOYOMI} SET  koyomi=?, freeze=?, fzcode=?, user=?, date=?, tdiv=?" ).execute( @solid[key][tdiv], @fz_bit[key][tdiv], @fz_code[key][tdiv], @user.name, key, tdiv )
         end
       end
     end
@@ -941,7 +947,7 @@ class Koyomi
   end
 
   def delete_empty_db()
-    $DB.query( "DELETE FROM #{$TB_KOYOMI} WHERE user='#{@user.name}' AND freeze=0 AND ( koyomi='' OR koyomi IS NULL OR DATE IS NULL );" ) unless @user.barrier
+    $DB.prepare( "DELETE FROM #{$TB_KOYOMI} WHERE user=? AND freeze=0 AND ( koyomi='' OR koyomi IS NULL OR DATE IS NULL );" ).execute( @user.name ) unless @user.barrier
   end
 end
 

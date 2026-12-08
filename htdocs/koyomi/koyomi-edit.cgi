@@ -1,6 +1,6 @@
 #! /usr/bin/ruby
 #encoding: utf-8
-#Nutrition browser 2020 koyomi editor 0.2.9 (2026/11/17)
+#Nutrition browser 2020 koyomi editor 0.2.10 (2026/12/08)
 
 #==============================================================================
 # LIBRARY
@@ -631,18 +631,18 @@ var PhotoUpload = ( ymd ) => {
 			success: function( data ){ $( layer ).html( data ); }
 		}
 	);
+	setTimeout( initKoyomiEdit( '#{yyyy}', '#{mm}', '#{dd}' ), 2000 );
 }
 
-var photoDel = ( code, zidx ) => {
+var photoMove = ( code, zidx ) => {
 	postLayer( '#{myself}', 'photo_mv', true, 'L2', { origin:'#{ymd}-#{tdiv}', yyyy:'#{yyyy}', mm:'#{mm}', dd:'#{dd}', code, zidx, base });
+	setTimeout( initKoyomiEdit( '#{yyyy}', '#{mm}', '#{dd}' ), 2000 );
 };
 
 var photoDel = ( code ) => {
 	postLayer( '#{myself}', 'photo_del', true, 'L2', { origin:'#{ymd}-#{tdiv}', yyyy:'#{yyyy}', mm:'#{mm}', dd:'#{dd}', code, base });
+	setTimeout( initKoyomiEdit( '#{yyyy}', '#{mm}', '#{dd}' ), 2000 );
 };
-
-
-
 
 </script>
 JS

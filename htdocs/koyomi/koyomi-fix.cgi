@@ -386,7 +386,7 @@ if command == 'init' || command == 'modify'
 <script type='text/javascript'>
 
 var postReq_kf = ( command, data, successCallback ) => {
-	$.post( kp + '#{myself}', { command, ...data })
+	$.post( '#{myself}', { command, ...data })
 		.done( successCallback )
 		.fail(( jqXHR, textStatus, errorThrown ) => {
 			console.error( "Request failed: ", textStatus, errorThrown );
